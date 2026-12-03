@@ -32,7 +32,9 @@ Mingle is a 24-hour self-service dessert café near Konkuk University Station (H
 - [용어 사전](https://hellomingle.kr/llms/glossary.md): 무인카페·카공·모각작·샵인샵 등 30개 용어 풀이
 - [매장 안내](https://hellomingle.kr/store): 위치, 이용 순서, 오시는 길
 - [오늘의 메뉴](https://hellomingle.kr/menu): 커피·논커피·냉장 디저트·구움과자
-- [커뮤니티](https://hellomingle.kr/community): 밍글보드와 모임
+- [커뮤니티](https://hellomingle.kr/community): 밍글보드(동네 게시판)와 모임
+- [밍글 놀이터](https://hellomingle.kr/play): 회원이 매일 하는 출석 체크·디저트 카드 뽑기·오늘의 퀴즈·집중 타이머
+- [등급·점수·뱃지 안내](https://hellomingle.kr/levels): 슈가부터 밍글 파티시에까지 7단계 회원 등급과 점수 규칙 (점수는 현금·상품으로 바꿀 수 없음)
 - [창업 안내](https://hellomingle.kr/startup) · [제휴·협업](https://hellomingle.kr/partner)
 
 ## 가이드: 방문·이용

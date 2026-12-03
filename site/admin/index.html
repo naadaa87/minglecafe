@@ -10,15 +10,15 @@
   <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-  <link rel="stylesheet" href="/css/main.css?v=20261127">
-  <link rel="stylesheet" href="/css/admin.css?v=20261127">
+  <link rel="stylesheet" href="/css/main.css?v=20261203">
+  <link rel="stylesheet" href="/css/admin.css?v=20261203">
 </head>
 <body class="adm">
 
 <!-- ============ 로그인 ============ -->
 <div class="adm-login" data-login>
   <div class="adm-login__box">
-    <img src="/img/logo.png?v=20261127" alt="Mingle 밍글" width="106" height="50">
+    <img src="/img/logo.png?v=20261203" alt="Mingle 밍글" width="106" height="50">
     <h1>관리자 로그인</h1>
     <p class="small">홈페이지 관리와 매장 상태 입력은 여기서 합니다.</p>
     <div data-login-msg></div>
@@ -35,13 +35,17 @@
 <!-- ============ 관리 화면 ============ -->
 <div class="adm-app" data-app hidden>
   <aside class="adm-side">
-    <a class="adm-brand" href="/admin/"><img src="/img/logo.png?v=20261127" alt="Mingle" width="84" height="40"><span>관리자</span></a>
+    <a class="adm-brand" href="/admin/"><img src="/img/logo.png?v=20261203" alt="Mingle" width="84" height="40"><span>관리자</span></a>
     <nav class="adm-nav" aria-label="관리 메뉴" data-nav>
       <p class="adm-nav__label">매일</p>
       <button data-go="dash">오늘 할 일</button>
       <button data-go="status">매장 상태 · 품절</button>
       <button data-go="inquiries">문의 관리<span class="adm-count" data-count="inq"></span></button>
-      <button data-go="community">커뮤니티 관리<span class="adm-count" data-count="com"></span></button>
+      <button data-go="community">모임 검수 · 신고<span class="adm-count" data-count="com"></span></button>
+      <p class="adm-nav__label">커뮤니티 운영</p>
+      <button data-go="members">회원 관리</button>
+      <button data-go="board">게시판 관리</button>
+      <button data-go="game">등급 · 점수 · 뱃지</button>
       <p class="adm-nav__label">KPI · 데이터</p>
       <button data-go="kpi">KPI 한눈에</button>
       <button data-go="kpi-pages">페이지 · 인기 정보</button>
@@ -166,7 +170,7 @@
       <div class="adm-tabs" role="tablist" data-subtabs>
         <button role="tab" data-sub="meetups" aria-selected="true">모임 검수</button>
         <button role="tab" data-sub="reports">신고</button>
-        <button role="tab" data-sub="posts">밍글보드 글</button>
+        <button role="tab" data-sub="posts">예전 밍글보드</button>
       </div>
       <div class="adm-card" data-subpanel="meetups">
         <p class="small">처음 여는 모임은 여기서 공개해야 손님 화면에 나옵니다. 영업·투자·데이트 목적이거나 연락처를 요구하는 모임은 비공개로 돌려 주세요.</p>
@@ -176,8 +180,148 @@
         <div class="adm-list" data-reports></div>
       </div>
       <div class="adm-card" data-subpanel="posts" hidden>
-        <p class="small">숨긴 글은 손님에게 보이지 않지만 기록은 남아요. 삭제하면 댓글까지 지워지고 되돌릴 수 없습니다.</p>
+        <p class="small">2026년 12월 이전 밍글보드(KV)에 남아 있는 글이에요. 새 글은 <button class="adm-link" data-go="board">게시판 관리</button>에서 다뤄요. ‘게시판 관리 → 도구’에서 예전 글을 새 게시판으로 옮길 수 있어요.</p>
         <div class="adm-list" data-posts></div>
+      </div>
+    </section>
+
+
+    <!-- 회원 관리 -->
+    <section data-view="members" hidden>
+      <div data-c-members>
+        <div data-c-mlist-wrap>
+          <div class="adm-card">
+            <div class="c-tools">
+              <form data-c-msearch class="c-search"><input class="adm-input" type="search" placeholder="닉네임·이메일 검색"><button class="btn btn--primary btn--sm">찾기</button></form>
+              <select class="adm-input" data-c-msort aria-label="정렬">
+                <option value="points">점수 높은 순</option><option value="recent">최근 가입 순</option><option value="seen">최근 접속 순</option><option value="posts">글 많은 순</option><option value="name">닉네임 순</option>
+              </select>
+              <select class="adm-input" data-c-mstatus aria-label="상태">
+                <option value="">전체 회원</option><option value="suspended">활동 정지 중</option><option value="host">호스트</option>
+              </select>
+              <b data-c-mcount class="c-count"></b>
+            </div>
+            <p class="small">회원을 누르면 점수 지급·차감, 뱃지, 활동 제한, 알림 보내기를 할 수 있어요. 회원 목록 내려받기는 <button class="adm-link" data-go="kpi-members">KPI → 회원</button>에 있어요.</p>
+          </div>
+          <div class="adm-list" data-c-mlist></div>
+        </div>
+        <div data-c-mdetail hidden>
+          <button class="btn btn--ghost btn--sm" data-c-mback>← 회원 목록</button>
+          <div data-c-mbody style="margin-top:14px"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 게시판 관리 -->
+    <section data-view="board" hidden>
+      <div class="adm-tabs" role="tablist" data-subtabs>
+        <button role="tab" data-sub="posts" aria-selected="true">글</button>
+        <button role="tab" data-sub="comments">댓글</button>
+        <button role="tab" data-sub="notice">운영팀 글쓰기</button>
+        <button role="tab" data-sub="tools">금지어 · 도구</button>
+      </div>
+      <div data-subpanel="posts">
+        <div class="adm-card">
+          <div class="c-tools">
+            <select class="adm-input" data-c-pboard aria-label="게시판"><option value="">모든 게시판</option></select>
+            <select class="adm-input" data-c-pstate aria-label="상태">
+              <option value="all">보이는 글</option><option value="reported">신고된 글</option><option value="hidden">가려진 글</option><option value="pinned">고정된 글</option><option value="deleted">삭제된 글</option>
+            </select>
+            <form data-c-psearch class="c-search"><input class="adm-input" type="search" placeholder="제목·내용·닉네임"><button class="btn btn--primary btn--sm">찾기</button></form>
+          </div>
+          <p class="small">가리면 손님에게 안 보이고 작성자에게 알림이 가요. 삭제하면 작성자가 받은 글 점수도 회수돼요. 삭제한 글은 ‘삭제된 글’에서 되살릴 수 있어요.</p>
+        </div>
+        <div class="adm-list" data-c-plist></div>
+      </div>
+      <div data-subpanel="comments" hidden>
+        <div class="adm-card">
+          <form data-c-csearch class="c-tools">
+            <input class="adm-input" type="search" placeholder="댓글 내용·닉네임">
+            <select class="adm-input" data-c-cstate><option value="">최근 댓글</option><option value="reported">신고된 댓글</option></select>
+            <button class="btn btn--primary btn--sm">찾기</button>
+          </form>
+        </div>
+        <div class="adm-list" data-c-clist></div>
+      </div>
+      <div data-subpanel="notice" hidden>
+        <div class="adm-card">
+          <h2>운영팀 이름으로 글쓰기 <span class="small" data-c-nmode>새 글</span></h2>
+          <p class="small">‘밍글 운영팀’ 이름과 운영팀 표시로 올라가요. 공지, 이벤트 안내, ‘다음 달 들어왔으면 하는 디저트’ 같은 투표에 써 보세요. 날짜가 있는 매장 소식은 <button class="adm-link" data-go="news">소식 · 공지 글</button>에 쓰면 검색에도 잘 잡혀요.</p>
+          <form class="adm-form" data-c-notice>
+            <label class="adm-label">게시판</label>
+            <select class="adm-input" data-c-nboard></select>
+            <label class="adm-label">제목</label>
+            <input class="adm-input" name="title" maxlength="60" required>
+            <label class="adm-label">내용</label>
+            <textarea class="adm-input" name="body" rows="8" maxlength="5000" required></textarea>
+            <label class="adm-label">투표 항목 (한 줄에 하나, 2~6개 · 비우면 투표 없음)</label>
+            <textarea class="adm-input" name="poll" rows="4" placeholder="바스크 치즈케이크&#10;티라미수&#10;몽블랑"></textarea>
+            <label class="adm-check"><input type="checkbox" name="pinned"> 맨 위에 고정</label>
+            <div class="adm-actions"><button class="btn btn--primary" type="submit">올리기</button><a class="btn btn--ghost" data-c-nlink hidden target="_blank">올린 글 보기 ↗</a></div>
+          </form>
+        </div>
+      </div>
+      <div data-subpanel="tools" hidden>
+        <div class="adm-card">
+          <h2>금지어</h2>
+          <p class="small">한 줄에 하나씩 적어 주세요. 글·댓글·닉네임에 이 말이 들어가면 올라가지 않아요. 흔한 욕설과 개인 연락처, 영업·투자·데이트 목적 문구는 따로 적지 않아도 막혀요.</p>
+          <textarea class="adm-input" rows="6" data-c-banned></textarea>
+          <div class="adm-actions"><button class="btn btn--primary btn--sm" data-c-banned-save>금지어 저장</button></div>
+        </div>
+        <div class="adm-card">
+          <h2>예전 밍글보드 글 옮기기</h2>
+          <p class="small" data-c-legacy>불러오는 중…</p>
+          <p class="small">예전 게시판(KV)의 글과 댓글을 새 게시판으로 복사해요. 여러 번 눌러도 같은 글이 두 번 옮겨지지 않고, 예전 데이터는 그대로 남아요. 옮긴 글은 작성 당시 닉네임으로 보이고 점수는 따로 주지 않아요.</p>
+          <div class="adm-actions"><button class="btn btn--primary btn--sm" data-c-legacy-go>새 게시판으로 옮기기</button></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 등급 · 점수 · 뱃지 -->
+    <section data-view="game" hidden>
+      <div class="adm-tabs" role="tablist" data-subtabs>
+        <button role="tab" data-sub="overview" aria-selected="true">현황</button>
+        <button role="tab" data-sub="rules">점수 규칙</button>
+        <button role="tab" data-sub="grades">등급 · 혜택</button>
+        <button role="tab" data-sub="quiz">오늘의 퀴즈</button>
+        <button role="tab" data-sub="award">이달의 이웃</button>
+      </div>
+      <div data-subpanel="overview"><div data-c-gover><p class="small">불러오는 중…</p></div></div>
+      <div data-subpanel="rules" hidden>
+        <div class="adm-card">
+          <h2>점수 규칙</h2>
+          <p class="small">바꾼 값은 저장 후 1분 안에 홈페이지와 ‘등급 안내’ 페이지에 반영돼요. 이미 받은 점수는 바뀌지 않아요.</p>
+          <div data-c-rules></div>
+          <div class="adm-actions adm-actions--sticky"><button class="btn btn--primary" data-c-game-save>점수 규칙 저장</button></div>
+        </div>
+      </div>
+      <div data-subpanel="grades" hidden>
+        <div class="adm-card">
+          <h2>등급 기준 점수 · 매장 혜택 문구</h2>
+          <p class="small">등급 기준을 바꾸면 회원 등급이 바로 다시 계산돼요. ‘매장 혜택 문구’를 적으면 등급 안내 페이지에 그대로 보여요. 실제로 드릴 수 있는 혜택만 적어 주세요. 비워 두면 보이지 않아요.</p>
+          <div data-c-grades></div>
+          <div class="adm-actions adm-actions--sticky"><button class="btn btn--primary" data-c-game-save>등급 저장</button></div>
+        </div>
+      </div>
+      <div data-subpanel="quiz" hidden>
+        <div class="adm-card">
+          <h2>오늘의 퀴즈</h2>
+          <p class="small" data-c-qinfo></p>
+          <div data-c-quiz></div>
+          <div class="adm-actions adm-actions--sticky"><button class="btn btn--ghost" data-c-qadd>문제 추가</button><button class="btn btn--primary" data-c-qsave>퀴즈 저장</button><button class="btn btn--ghost" data-c-qreset>기본 문제로 되돌리기</button></div>
+        </div>
+      </div>
+      <div data-subpanel="award" hidden>
+        <div class="adm-card">
+          <h2>이달의 이웃 시상</h2>
+          <p class="small">한 달 동안 활동으로 모은 점수 순위예요 (운영팀 지급 점수는 빼고 셉니다). 골라서 시상하면 ‘이달의 이웃’ 뱃지와 보너스 점수, 축하 알림이 함께 가요.</p>
+          <div class="c-tools">
+            <label class="adm-label" for="c-month">달</label><input class="adm-input" type="month" id="c-month" data-c-month>
+            <label class="adm-label" for="c-bonus">보너스 점수</label><input class="adm-input" type="number" id="c-bonus" data-c-bonus value="50" min="0" max="1000">
+          </div>
+          <div data-c-award></div>
+          <div class="adm-actions"><button class="btn btn--primary" data-c-award-go>고른 회원 시상하기</button></div>
+        </div>
       </div>
     </section>
 
@@ -475,7 +619,8 @@
 
 <div class="adm-toast" data-toast role="status" aria-live="polite"></div>
 
-<script src="/js/menu-data.js?v=20261127"></script>
-<script type="module" src="/js/admin.js?v=20261127"></script>
+<script src="/js/menu-data.js?v=20261203"></script>
+<script src="/js/game-data.js?v=20261203"></script>
+<script type="module" src="/js/admin.js?v=20261203"></script>
 </body>
 </html>

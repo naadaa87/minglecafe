@@ -5,6 +5,7 @@
  *  POST  {source:"entrance"|"kiosk"|"table"} 체크인
  */
 import { json, bad, currentUser, todayKey, safeText } from "../../lib/util.js";
+import { award, checkBadges } from "../../lib/community.js";
 
 const GOAL = 10;
 const SOURCES = ["entrance", "kiosk", "table", "event"];
@@ -68,9 +69,16 @@ export async function onRequestPost({ request, env }) {
     "INSERT INTO checkins (id,user_id,day,source,created_at) VALUES (?,?,?,?,?)"
   ).bind(crypto.randomUUID(), me.id, day, source, Date.now()).run();
 
-  // 첫 체크인이면 '매장 인증' 배지를 올려 줍니다.
+  // 첫 체크인이면 '매장 인증' 단계를 올려 줍니다.
   if (me.level < 2)
     await env.MINGLE_DB.prepare("UPDATE users SET level = 2 WHERE id = ? AND level < 2").bind(me.id).run();
 
-  return json({ ok: true, ...(await summary(env, me.id)) }, 201);
+  // 밍글 점수와 뱃지 (실패해도 도장은 그대로 찍힙니다)
+  let gained = null, badges = [];
+  try {
+    gained = await award(env, me.id, "checkin", { ref: day });
+    badges = await checkBadges(env, me.id, ["checkin"]);
+  } catch {}
+
+  return json({ ok: true, gained, badges, ...(await summary(env, me.id)) }, 201);
 }

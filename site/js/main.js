@@ -127,11 +127,95 @@ function paintAuth() {
   $$("[data-auth-only]").forEach((n) => { n.hidden = !ME; });
   $$("[data-guest-only]").forEach((n) => { n.hidden = !!ME; });
   $$("[data-auth-link]").forEach((n) => {
-    if (ME) { n.href = "/account/me"; n.textContent = ME.nickname; }
-    else { n.href = "/account/login"; n.textContent = "로그인"; }
+    if (ME) {
+      n.href = "/account/me";
+      n.textContent = "";
+      n.classList.add("me-link");
+      n.append(avatarEl(ME, "av--xs"), el("span", "me-link__n", ME.nickname));
+      n.title = `Lv.${ME.lv} ${ME.gradeName} · ${ME.points.toLocaleString("ko-KR")}점`;
+    } else { n.href = "/account/login"; n.textContent = "로그인"; }
   });
   $$("[data-me-nick]").forEach((n) => { n.textContent = ME ? ME.nickname : ""; });
+
+  /* 알림 종 */
+  const cta = $(".header-cta");
+  if (ME && cta && !$(".bell", cta)) {
+    const bell = el("a", "icon-btn bell");
+    bell.href = "/account/me#alerts";
+    bell.setAttribute("aria-label", ME.unread ? `새 알림 ${ME.unread}개` : "알림");
+    bell.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>';
+    if (ME.unread) bell.append(el("span", "bell__n", ME.unread > 99 ? "99+" : String(ME.unread)));
+    cta.insertBefore(bell, cta.firstChild);
+  }
+  const sheetNav = $(".sheet__panel nav");
+  if (ME && sheetNav && !$("[data-sheet-me]", sheetNav)) {
+    const a = el("a", null, `마이 밍글 · Lv.${ME.lv} ${ME.gradeName}${ME.unread ? ` · 알림 ${ME.unread}` : ""}`);
+    a.href = "/account/me";
+    a.setAttribute("data-sheet-me", "");
+    sheetNav.insertBefore(a, sheetNav.firstChild);
+  }
 }
+
+/* ============================================================
+   화면 조각 — 아바타 · 등급 · 작성자 · 점수 알림
+   ============================================================ */
+function avatarEl(u, extra) {
+  const s = el("span", "av" + (extra ? " " + extra : "") + (u && u.staff ? " av--staff" : ""));
+  s.setAttribute("aria-hidden", "true");
+  s.textContent = (u && (u.avatar || (u.staff ? "🧁" : ""))) || ((u && (u.nick || u.nickname)) || "?").slice(0, 1);
+  if (u && u.color) s.style.background = u.color;
+  return s;
+}
+function gradeChip(lv, name) {
+  const c = el("span", "gchip", `Lv.${lv} ${name}`);
+  c.dataset.lv = String(lv);
+  return c;
+}
+/** 작성자 표시: 아바타 + 닉네임(프로필 링크) + 등급 + 대표 뱃지 */
+function whoEl(a, opts = {}) {
+  const w = el("span", "who" + (opts.small ? " who--sm" : ""));
+  if (!a) { w.append(el("b", null, "알 수 없음")); return w; }
+  w.append(avatarEl(a));
+  const t = el("span", "who__t");
+  if (a.staff) { t.append(el("b", null, a.nick), el("span", "gchip gchip--staff", "운영팀")); }
+  else if (a.id) {
+    const n = el("a", "who__n", a.nick);
+    n.href = "/profile?id=" + encodeURIComponent(a.id);
+    t.append(n);
+    if (a.lv) t.append(gradeChip(a.lv, a.grade));
+    if (a.badge) { const bd = el("span", "who__b", a.badge.glyph); bd.title = a.badge.name; t.append(bd); }
+  } else t.append(el("b", null, a.nick));
+  w.append(t);
+  return w;
+}
+
+/** +점수 · 새 뱃지 · 등급 올라감 알림 (화면 아래 잠깐 떴다 사라져요) */
+function celebrate(r) {
+  if (!r) return;
+  const bits = [];
+  const g = r.gained;
+  if (g && g.amount) bits.push({ big: (g.amount > 0 ? "+" : "") + g.amount + "점", sub: r.label || "밍글 점수" });
+  (r.gains || []).forEach((x) => bits.push({ big: "+" + x.amount + "점", sub: x.label }));
+  (r.badges || []).forEach((b) => bits.push({ big: b.glyph, sub: "새 뱃지 · " + b.name, badge: true }));
+  const up = r.gradeUp || (g && g.gradeUp);
+  if (up) bits.push({ big: "🎉", sub: `${up.name} 등급이 됐어요`, badge: true });
+  if (!bits.length) return;
+  let box = $(".mg-pop");
+  if (!box) { box = el("div", "mg-pop"); box.setAttribute("role", "status"); box.setAttribute("aria-live", "polite"); document.body.append(box); }
+  bits.forEach((b, i) => setTimeout(() => {
+    const it = el("div", "mg-pop__it" + (b.badge ? " mg-pop__it--badge" : ""));
+    it.append(el("b", null, b.big), el("span", null, b.sub));
+    box.append(it);
+    setTimeout(() => it.classList.add("out"), 2600);
+    setTimeout(() => it.remove(), 3100);
+  }, i * 450));
+}
+/* 다른 페이지로 넘어가면서 보여 줄 축하 (글쓰기 → 글 화면 같은 경우) */
+try {
+  const later = sessionStorage.getItem("mg-celebrate");
+  if (later) { sessionStorage.removeItem("mg-celebrate"); setTimeout(() => celebrate(JSON.parse(later)), 500); }
+} catch {}
+const celebrateLater = (r) => { try { sessionStorage.setItem("mg-celebrate", JSON.stringify(r)); } catch {} };
 
 /* ============================================================
    매장 상태 카드 — 사람이 /admin 에서 직접 갱신합니다.
@@ -251,178 +335,6 @@ function paintAuth() {
 })();
 
 /* ============================================================
-   밍글보드
-   ============================================================ */
-const boardEl = $("[data-board]");
-if (boardEl) initBoard(boardEl);
-
-async function initBoard(root) {
-  const listEl = $("[data-board-list]", root);
-  const form = $("[data-board-form]", root);
-  const chips = $$("[data-cat-chip]", root);
-  const statusEl = $("[data-board-status]", root);
-  const nickField = $("[data-nick-field]", root);
-  let cat = "all", cache = [];
-
-  await authReady;
-  if (ME && nickField) {
-    nickField.hidden = true;
-    const inp = $("input", nickField);
-    if (inp) { inp.value = ME.nickname; inp.required = false; }
-    const badge = $("[data-board-asme]", root);
-    if (badge) { badge.hidden = false; badge.textContent = ME.nickname + " 이름으로 올라갑니다"; }
-  }
-
-  function render() {
-    listEl.innerHTML = "";
-    const items = cat === "all" ? cache : cache.filter((p) => p.cat === cat);
-    if (!items.length) {
-      listEl.append(el("div", "empty", "아직 조용하네요. 첫 글을 남겨 보실래요?"));
-      return;
-    }
-    for (const p of items) {
-      const art = el("article", "post");
-      const meta = el("div", "post__meta");
-      meta.append(el("span", "badge badge--navy", p.cat));
-      meta.append(el("b", null, p.nick));
-      if (p.member) meta.append(el("span", "tbadge", "회원"));
-      meta.append(el("span", null, timeAgo(p.ts)));
-      art.append(meta, el("p", "post__body", p.content));
-
-      const act = el("div", "post__actions row-between");
-      act.style.gap = "10px";
-
-      const up = el("button", "chip");
-      up.style.minHeight = "34px";
-      up.textContent = p.ups ? `저요! ${p.ups}` : "저요!";
-      up.addEventListener("click", async () => {
-        up.disabled = true;
-        const { ok, data } = await api("/api/posts", {
-          method: "POST", body: JSON.stringify({ action: "up", postId: p.id }),
-        });
-        if (ok) { p.ups = data.ups || p.ups + 1; up.textContent = `저요! ${p.ups}`; }
-        up.disabled = false;
-      });
-      act.append(up);
-
-      const cbtn = el("button", "chip");
-      cbtn.style.minHeight = "34px";
-      cbtn.textContent = p.cmts ? `댓글 ${p.cmts}` : "댓글";
-      act.append(cbtn);
-
-      const rep = el("button", "chip");
-      rep.style.minHeight = "34px";
-      rep.textContent = "신고";
-      rep.addEventListener("click", () => openReport("post", p.id));
-      act.append(rep);
-
-      if (p.mine) {
-        const del = el("button", "chip");
-        del.style.minHeight = "34px";
-        del.textContent = "삭제";
-        del.addEventListener("click", async () => {
-          if (!confirm("이 글을 지울까요? 되돌릴 수 없어요.")) return;
-          const { ok } = await api("/api/posts?id=" + encodeURIComponent(p.id), { method: "DELETE" });
-          if (ok) load();
-        });
-        act.append(del);
-      }
-      art.append(act);
-
-      /* 댓글 영역 */
-      const cbox = el("div");
-      cbox.hidden = true;
-      cbox.style.marginTop = "12px";
-      cbtn.addEventListener("click", async () => {
-        cbox.hidden = !cbox.hidden;
-        if (cbox.hidden || cbox.dataset.loaded) return;
-        cbox.dataset.loaded = "1";
-        const { data } = await api("/api/posts?comments=" + encodeURIComponent(p.id));
-        const list = el("div", "stack");
-        for (const c of data.comments || []) {
-          const line = el("div", "muted-box");
-          line.style.padding = "10px 13px";
-          const m = el("div", "small");
-          m.textContent = c.nick + " · " + timeAgo(c.ts);
-          line.append(m, el("div", null, c.content));
-          list.append(line);
-        }
-        if (!(data.comments || []).length) list.append(el("p", "small", "아직 댓글이 없어요."));
-        cbox.append(list);
-
-        const ta = el("textarea");
-        ta.placeholder = "짧게 한마디 남겨 주세요";
-        ta.style.cssText = "width:100%;margin-top:10px;min-height:64px;border:1.5px solid var(--line-2);border-radius:12px;padding:10px 12px;font:inherit";
-        const send = el("button", "btn btn--primary btn--sm", "댓글 남기기");
-        send.style.marginTop = "8px";
-        send.addEventListener("click", async () => {
-          const content = ta.value.trim();
-          if (content.length < 2) return alert("댓글을 조금만 더 적어 주세요.");
-          send.disabled = true;
-          const { ok, data: d } = await api("/api/posts", {
-            method: "POST",
-            body: JSON.stringify({ action: "comment", postId: p.id, content, nick: ME ? undefined : "이웃" }),
-          });
-          send.disabled = false;
-          if (!ok) return alert(d.message || "댓글을 남기지 못했어요.");
-          ta.value = "";
-          cbox.dataset.loaded = "";
-          cbox.innerHTML = "";
-          cbtn.click(); cbtn.click();
-          p.cmts = (p.cmts || 0) + 1;
-          cbtn.textContent = `댓글 ${p.cmts}`;
-        });
-        cbox.append(ta, send);
-      });
-      art.append(cbox);
-      listEl.append(art);
-    }
-  }
-
-  async function load() {
-    const { ok, data } = await api("/api/posts?limit=40");
-    if (!ok) {
-      listEl.innerHTML = "";
-      listEl.append(el("div", "empty", data.message || "게시판을 불러오지 못했어요."));
-      return;
-    }
-    cache = data.posts || [];
-    render();
-  }
-
-  chips.forEach((c) => c.addEventListener("click", () => {
-    chips.forEach((x) => x.setAttribute("aria-pressed", "false"));
-    c.setAttribute("aria-pressed", "true");
-    cat = c.getAttribute("data-cat-chip");
-    render();
-  }));
-
-  if (form) form.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const fd = new FormData(form);
-    const body = {
-      nick: ME ? undefined : String(fd.get("nick") || ""),
-      cat: String(fd.get("cat") || ""),
-      content: String(fd.get("content") || ""),
-      website: String(fd.get("website") || ""),
-    };
-    statusEl.textContent = "";
-    statusEl.className = "";
-    const btn = $("button[type=submit]", form);
-    btn.disabled = true;
-    const { ok, data } = await api("/api/posts", { method: "POST", body: JSON.stringify(body) });
-    btn.disabled = false;
-    if (!ok) { statusEl.className = "err-msg"; statusEl.textContent = data.message || "글을 올리지 못했어요."; return; }
-    statusEl.className = "ok-msg";
-    statusEl.textContent = "올라갔어요. 이웃들이 곧 볼 거예요.";
-    form.reset();
-    load();
-  });
-
-  load();
-}
-
-/* ============================================================
    모임
    ============================================================ */
 const meetRoot = $("[data-meetups]");
@@ -509,7 +421,7 @@ async function initMeetups(root) {
           ? "접수됐어요. 처음 여는 모임이라 운영자가 한 번 보고 공개합니다. 보통 하루 안에 끝나요."
           : "모임이 공개됐어요.")
       : (data.message || "모임을 만들지 못했어요.");
-    if (ok) { form.reset(); load(); }
+    if (ok) { form.reset(); load(); celebrate({ gained: data.gained, badges: data.badges, label: "모임 열기" }); }
   });
 
   load();
@@ -577,6 +489,7 @@ async function initPass(root) {
     const { ok, data: d } = await api("/api/checkin", { method: "POST", body: JSON.stringify({ source: src }) });
     if (!ok) { btn.disabled = false; if (msg) { msg.className = "err-msg"; msg.textContent = d.message || "체크인하지 못했어요."; } return; }
     paint(d);
+    if (!d.already) celebrate({ gained: d.gained, badges: d.badges, label: "매장 방문 도장" });
     if (msg && !d.already && d.rewardsReady === 0) {
       msg.className = "ok-msg";
       msg.textContent = "도장 하나 찍었어요. 오늘도 와 주셔서 고맙습니다.";
@@ -589,18 +502,39 @@ async function initPass(root) {
    ============================================================ */
 function openReport(targetType, targetId) {
   const reasons = ["영업·홍보", "욕설·괴롭힘", "성적·데이트 목적", "사기·금전 요구", "개인정보 노출", "기타"];
-  const pick = prompt(
-    "어떤 문제인가요? 번호를 적어 주세요.\n" + reasons.map((r, i) => `${i + 1}. ${r}`).join("\n")
-  );
-  const idx = Number(pick) - 1;
-  if (!(idx >= 0 && idx < reasons.length)) return;
-  const detail = prompt("자세한 내용을 적어 주시면 확인이 빨라집니다. (건너뛰셔도 됩니다)") || "";
-  api("/api/reports", {
-    method: "POST",
-    body: JSON.stringify({ targetType, targetId, reason: reasons[idx], detail }),
-  }).then(({ ok, data }) => {
-    alert(ok ? "접수했습니다. 확인하고 조치할게요." : (data.message || "접수하지 못했어요."));
+  const d = el("dialog", "mg-dialog");
+  d.innerHTML = `<form method="dialog" class="form">
+      <h2>신고하기</h2>
+      <p class="small">신고한 사람은 상대에게 알려지지 않아요. 운영팀이 확인하고 조치합니다.</p>
+      <div class="mg-dialog__opts"></div>
+      <label for="rp-detail" style="display:block;margin-top:12px">자세한 내용 (선택)</label>
+      <textarea id="rp-detail" maxlength="600" rows="3" placeholder="확인에 도움이 되는 내용을 적어 주세요."></textarea>
+      <p class="small err-msg" data-rp-msg hidden></p>
+      <div class="mg-dialog__btns"><button class="btn btn--ghost btn--sm" value="cancel">닫기</button><button class="btn btn--primary btn--sm" value="ok" data-rp-ok>신고 보내기</button></div>
+    </form>`;
+  const opts = $(".mg-dialog__opts", d);
+  reasons.forEach((r, i) => {
+    const l = el("label", "chip");
+    const inp = el("input"); inp.type = "radio"; inp.name = "rp"; inp.value = r; if (!i) inp.checked = true;
+    l.append(inp, document.createTextNode(" " + r));
+    opts.append(l);
   });
+  document.body.append(d);
+  d.addEventListener("close", () => d.remove());
+  $("[data-rp-ok]", d).addEventListener("click", async (e) => {
+    e.preventDefault();
+    const reason = ($("input[name=rp]:checked", d) || {}).value;
+    const btn = e.currentTarget;
+    btn.disabled = true;
+    const { ok, data } = await api("/api/reports", {
+      method: "POST", body: JSON.stringify({ targetType, targetId, reason, detail: $("#rp-detail", d).value }),
+    });
+    btn.disabled = false;
+    if (!ok) { const m = $("[data-rp-msg]", d); m.hidden = false; m.textContent = data.message || "접수하지 못했어요."; return; }
+    d.close();
+    celebrate({ badges: [{ glyph: "✔", name: "신고를 접수했어요. 확인하고 조치할게요." }] });
+  });
+  if (d.showModal) d.showModal(); else d.setAttribute("open", "");
 }
 
 /* ============================================================
@@ -654,4 +588,4 @@ $$("[data-tabs]").forEach((tabs) => {
   });
 });
 
-window.MINGLE = { api, authReady, openReport, SITE, $, $$, el, timeAgo, fmtWhen };
+window.MINGLE = { api, authReady, openReport, SITE, $, $$, el, timeAgo, fmtWhen, ui: { avatarEl, gradeChip, whoEl, celebrate, celebrateLater } };

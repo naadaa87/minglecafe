@@ -28,7 +28,7 @@
   <link rel="manifest" href="/site.webmanifest">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-  <link rel="stylesheet" href="/css/main.css?v=20261127">
+  <link rel="stylesheet" href="/css/main.css?v=20261203">
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","@id":"https://hellomingle.kr/community#webpage","url":"https://hellomingle.kr/community","name":"커뮤니티 밍글보드·모임 | 건대·화양동 동네 이야기","description":"화양동 이웃이 쓰는 동네 게시판 밍글보드, 스터디·프로젝트·모각작 모임, 밍글이 준비하는 프로그램까지. 연락처 없이 안전하게 같이 할 사람을 찾는 곳.","inLanguage":"ko-KR","isPartOf":{"@id":"https://hellomingle.kr/#website"},"about":{"@id":"https://hellomingle.kr/#store"}}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"홈","item":"https://hellomingle.kr/"},{"@type":"ListItem","position":2,"name":"커뮤니티 밍글보드·모임","item":"https://hellomingle.kr/community"}]}</script>
 </head>
@@ -39,12 +39,12 @@
 <header class="site-header">
   <div class="wrap">
     <a class="logo" href="/" aria-label="밍글 홈으로">
-      <img src="/img/logo.png?v=20261127" alt="Mingle 밍글" width="106" height="50">
+      <img src="/img/logo.png?v=20261203" alt="Mingle 밍글" width="106" height="50">
     </a>
     <nav class="gnb" aria-label="주요 메뉴">
       <a href="/menu">메뉴</a>
       <a href="/community" aria-current="page">커뮤니티</a>
-      <a href="/global">글로벌</a>
+      <a href="/play">놀이터</a>
       <a href="/store">매장</a>
       <a href="/guide/">가이드</a>
       <a href="/startup">창업·제휴</a>
@@ -65,11 +65,14 @@
   <div class="sheet__bg"></div>
   <div class="sheet__panel">
     <button class="sheet__close" aria-label="메뉴 닫기">×</button>
-    <img src="/img/logo.png?v=20261127" alt="" width="84" height="40">
+    <img src="/img/logo.png?v=20261203" alt="" width="84" height="40">
     <nav aria-label="전체 메뉴">
       <a href="/">홈</a>
       <a href="/menu">오늘의 메뉴</a>
       <a href="/community">커뮤니티 · 밍글보드</a>
+      <a href="/play">밍글 놀이터 · 출석 · 뽑기</a>
+      <a href="/rank">밍글 랭킹</a>
+      <a href="/levels">등급 · 점수 · 뱃지</a>
       <a href="/global">글로벌 · 언어교환</a>
       <a href="/pass">밍글패스 · 스탬프</a>
       <a href="/store">매장 안내</a>
@@ -95,7 +98,13 @@
 <section class="page-head">
   <div class="wrap">
     <h1><span class="h1-kicker">건대 · 화양동 동네 커뮤니티 밍글보드 · 모임</span>혼자 왔다가 같이 나가는 곳</h1>
-    <p class="lead">동네 이야기를 나누는 밍글보드, 목적이 같은 사람들이 모이는 모임, 밍글이 직접 여는 이벤트. 세 가지가 한 페이지에 있습니다.</p>
+    <p class="lead">동네 이야기를 나누는 밍글보드, 목적이 같은 사람들이 모이는 모임, 밍글이 직접 여는 이벤트가 한 페이지에 있어요. 활동할수록 점수가 쌓이고 등급과 뱃지가 생겨요.</p>
+    <div class="hub-links">
+      <a class="hub-link" href="/play"><span aria-hidden="true">🎲</span><b>밍글 놀이터</b><small>출석 · 디저트 뽑기 · 퀴즈</small></a>
+      <a class="hub-link" href="/rank"><span aria-hidden="true">🏆</span><b>밍글 랭킹</b><small>이번 주 · 이번 달 순위</small></a>
+      <a class="hub-link" href="/levels"><span aria-hidden="true">🍰</span><b>등급 · 뱃지</b><small>슈가부터 밍글 파티시에까지</small></a>
+      <a class="hub-link" href="/global"><span aria-hidden="true">🌏</span><b>글로벌</b><small>언어교환 · Korean Table</small></a>
+    </div>
   </div>
 </section>
 
@@ -108,60 +117,49 @@
     </div>
 
     <!-- ============ 밍글보드 ============ -->
-    <div class="tabpanel" role="tabpanel" data-tabpanel="board">
-      <div data-board data-limit="40">
-        <div class="notice">
-          <b>밍글보드 약속</b> · 서로 존댓말로, 광고·홍보 글에는 [광고] 표시를, 전화번호·카톡 아이디 같은 개인 연락처는 올릴 수 없어요. 불편한 글은 각 글의 신고 버튼으로 알려 주세요. 자세한 내용은 <a href="/legal/community">커뮤니티 가이드</a>에 있습니다.
-        </div>
-
-        <div class="two-col" style="margin-top:26px">
-          <div class="card" id="write">
-            <h2 style="font-size:1.2rem">글 남기기</h2>
-            <p class="small" data-board-asme hidden></p>
-            <form class="board-form" data-board-form>
-              <div data-nick-field>
-                <label for="bf-nick">닉네임</label>
-                <input id="bf-nick" name="nick" type="text" maxlength="12" autocomplete="off" placeholder="예: 화양동올빼미" required>
-                <p class="field-hint">실명 말고 닉네임으로 써 주세요. 2~12자. <a href="/account/signup">회원가입</a>을 하시면 닉네임이 자동으로 붙고, 쓴 글을 직접 지울 수 있어요.</p>
+      <div class="tabpanel" role="tabpanel" data-tabpanel="board">
+        <div class="bb" data-bboard>
+          <div class="bb-main">
+            <div class="bb-top">
+              <div>
+                <p class="bb-desc" data-bb-desc></p>
               </div>
-
-              <label for="bf-cat">어떤 글인가요?</label>
-              <select id="bf-cat" name="cat" required>
-                <option value="동네 소식">동네 소식</option>
-                <option value="추천·후기">추천·후기</option>
-                <option value="질문·도움">질문·도움</option>
-                <option value="같이 하실 분">같이 하실 분</option>
-                <option value="나눔·교환">나눔·교환</option>
-                <option value="분실·습득">분실·습득</option>
-              </select>
-
-              <label for="bf-content">내용</label>
-              <textarea id="bf-content" name="content" maxlength="600" placeholder="예: 이번 주 토요일 오전에 토익 스터디 같이 하실 분 계신가요? 밍글 창가 자리에서 두 시간 정도 생각하고 있어요." required></textarea>
-              <p class="field-hint">600자까지. 분실물 글은 물건 설명과 발견 장소만 적어 주세요 — 전달은 운영자가 중간에서 도와드립니다.</p>
-
-              <input type="text" name="website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
-              <div data-board-status style="margin-top:14px"></div>
-              <button class="btn btn--primary" type="submit" style="margin-top:16px;width:100%">글 올리기</button>
-            </form>
-          </div>
-
-          <div>
-            <div class="chip-row" role="group" aria-label="카테고리 필터">
-              <button class="chip" data-cat-chip="all" aria-pressed="true">전체</button>
-              <button class="chip" data-cat-chip="동네 소식" aria-pressed="false">동네 소식</button>
-              <button class="chip" data-cat-chip="추천·후기" aria-pressed="false">추천·후기</button>
-              <button class="chip" data-cat-chip="질문·도움" aria-pressed="false">질문·도움</button>
-              <button class="chip" data-cat-chip="같이 하실 분" aria-pressed="false">같이 하실 분</button>
-              <button class="chip" data-cat-chip="나눔·교환" aria-pressed="false">나눔·교환</button>
-              <button class="chip" data-cat-chip="분실·습득" aria-pressed="false">분실·습득</button>
+              <a class="btn btn--primary" data-bb-write href="/board/write">글쓰기</a>
             </div>
-            <div data-board-list style="margin-top:16px" aria-live="polite"></div>
+            <div class="chip-row bb-boards" role="group" aria-label="게시판" data-bb-boards></div>
+            <div class="bb-tools">
+              <div class="seg" role="tablist" aria-label="정렬">
+                <button role="tab" data-bb-sort="new" aria-selected="true">최신</button>
+                <button role="tab" data-bb-sort="hot" aria-selected="false">이번 주 인기</button>
+                <button role="tab" data-bb-sort="top" aria-selected="false">공감 많은</button>
+              </div>
+              <form class="bb-search" data-bb-search role="search">
+                <label class="sr-only" for="bb-q">게시판 검색</label>
+                <input id="bb-q" type="search" placeholder="글 검색" maxlength="40">
+                <button class="btn btn--ghost btn--sm" type="submit">찾기</button>
+              </form>
+            </div>
+            <div class="blist" data-bb-list aria-live="polite"></div>
+            <button class="btn btn--ghost" data-bb-more hidden style="width:100%;margin-top:14px">더 보기</button>
           </div>
+          <aside class="bb-side" aria-label="내 활동과 랭킹">
+            <div class="pbox" data-bb-me><p class="small">불러오는 중…</p></div>
+            <div class="pbox" data-bb-rank></div>
+            <div class="pbox">
+              <h3>밍글보드 약속</h3>
+              <ul class="plain-list small">
+                <li>서로 존댓말로 이야기해요.</li>
+                <li>광고는 제목 앞에 [광고]를 붙여요.</li>
+                <li>전화번호·카톡 아이디 같은 연락처는 올릴 수 없어요.</li>
+                <li>불편한 글은 글 아래 ‘신고’로 알려 주세요.</li>
+              </ul>
+              <a class="small" href="/legal/community">커뮤니티 가이드 전체 보기 →</a>
+            </div>
+          </aside>
         </div>
       </div>
-    </div>
 
-    <!-- ============ 모임 ============ -->
+      <!-- ============ 모임 ============ -->
     <div class="tabpanel" role="tabpanel" data-tabpanel="meetups" hidden>
       <div data-meetups>
         <div class="notice">
@@ -341,7 +339,7 @@
   <div class="wrap">
     <div class="cols">
       <div>
-        <img src="/img/logo-white.png?v=20261127" alt="Mingle 밍글" width="106" height="50">
+        <img src="/img/logo-white.png?v=20261203" alt="Mingle 밍글" width="106" height="50">
         <p>커피만 파는 무인카페를 넘어, 디저트와 머무름을 함께 제공하는 24시간 공간.<br>
            건대·화양동에서 동네 사람과 관심사를 잇는 커뮤니티를 만들어 갑니다.</p>
         <p class="small">밍글 무인카페 건대화양점<br>서울 광진구 능동로13길 39 (화양동 10-1)<br>24시간 · 연중무휴 · 무인 운영</p>
@@ -352,6 +350,9 @@
         <ul>
           <li><a href="/community">밍글보드 · 동네 이야기</a></li>
           <li><a href="/community#meetups">모임 · 스터디</a></li>
+          <li><a href="/play">밍글 놀이터</a></li>
+          <li><a href="/rank">밍글 랭킹</a></li>
+          <li><a href="/levels">등급 · 점수 · 뱃지</a></li>
           <li><a href="/global">글로벌 · 언어교환</a></li>
           <li><a href="/pass">밍글패스 · 스탬프</a></li>
           <li><a href="/news/">밍글 소식</a></li>
@@ -407,8 +408,10 @@
   <a href="/pass"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 14.5 9H21l-5 4 2 7-6-4-6 4 2-7-5-4h6.5z"/></svg><span>마이밍글</span></a>
 </nav>
 
-<script src="/js/track.js?v=20261127" defer></script>
-<script src="/js/main.js?v=20261127" defer></script>
+<script src="/js/track.js?v=20261203" defer></script>
+<script src="/js/main.js?v=20261203" defer></script>
+<script src="/js/game-data.js?v=20261203" defer></script>
+<script src="/js/community.js?v=20261203" defer></script>
   <a class="kakao-fab" href="http://pf.kakao.com/_AxgYMn/friend" target="_blank" rel="noopener" aria-label="카카오톡으로 문의하기"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3C6.9 3 2.8 6.3 2.8 10.3c0 2.6 1.7 4.9 4.3 6.2-.2.7-.7 2.5-.8 2.9 0 0-.1.2 0 .3.1.1.3 0 .3 0 .4-.1 2.7-1.8 3.7-2.5.6.1 1.1.1 1.7.1 5.1 0 9.2-3.3 9.2-7.3S17.1 3 12 3z"/></svg><span class="kakao-fab__txt">문의하기</span></a>
 <script defer src="https://choisijun.com/k1.js" integrity="sha384-E7Xl7wiU1vNu5AUY41kJB1uV52L+UEvqwYRzRj4zdaBGAeyRfCll926ETRo39Jm6" crossorigin="anonymous"></script>
 </body>

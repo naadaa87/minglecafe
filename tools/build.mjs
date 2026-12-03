@@ -26,11 +26,12 @@ import { fileURLToPath } from "node:url";
 import { mdToHtml, mdToText, esc } from "../lib/md.js";
 import { menuHtml, STATIC_VERIFICATION } from "../lib/cms.js";
 import { STORE, ORG_ID, STORE_ID, SITE_ID, orgLd, siteLd, storeLd, menuLd, INDEXNOW_KEY } from "../lib/seo.js";
+import { communityPages } from "./community-pages.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = path.join(ROOT, "site");
 const ORIGIN = "https://hellomingle.kr";
-const VER = "20261127";
+const VER = "20261203";
 const TODAY = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
 const KAKAO = "http://pf.kakao.com/_AxgYMn/friend";
 const NAVER_MAP = STORE.naverMap;
@@ -151,7 +152,7 @@ function header(lang, active) {
   const nav = [
     ["menu", "/menu", "메뉴"],
     ["community", "/community", "커뮤니티"],
-    ["global", "/global", "글로벌"],
+    ["play", "/play", "놀이터"],
     ["store", "/store", "매장"],
     ["guide", "/guide/", "가이드"],
     ["startup", "/startup", "창업·제휴"],
@@ -187,6 +188,9 @@ function sheet() {
       <a href="/">홈</a>
       <a href="/menu">오늘의 메뉴</a>
       <a href="/community">커뮤니티 · 밍글보드</a>
+      <a href="/play">밍글 놀이터 · 출석 · 뽑기</a>
+      <a href="/rank">밍글 랭킹</a>
+      <a href="/levels">등급 · 점수 · 뱃지</a>
       <a href="/global">글로벌 · 언어교환</a>
       <a href="/pass">밍글패스 · 스탬프</a>
       <a href="/store">매장 안내</a>
@@ -224,6 +228,9 @@ function footer() {
         <ul>
           <li><a href="/community">밍글보드 · 동네 이야기</a></li>
           <li><a href="/community#meetups">모임 · 스터디</a></li>
+          <li><a href="/play">밍글 놀이터</a></li>
+          <li><a href="/rank">밍글 랭킹</a></li>
+          <li><a href="/levels">등급 · 점수 · 뱃지</a></li>
           <li><a href="/global">글로벌 · 언어교환</a></li>
           <li><a href="/pass">밍글패스 · 스탬프</a></li>
           <li><a href="/news/">밍글 소식</a></li>
@@ -354,9 +361,9 @@ ${footer()}
 
 ${tabbar(lang, tab)}
 
-${scripts.map((s) => `<script src="${s}?v=${VER}" defer></script>`).join("\n")}
 <script src="/js/track.js?v=${VER}" defer></script>
 <script src="/js/main.js?v=${VER}" defer></script>
+${scripts.map((s) => `<script src="${s}?v=${VER}" defer></script>`).join("\n")}
   ${fab(lang)}
 <script defer src="https://choisijun.com/k1.js" integrity="sha384-E7Xl7wiU1vNu5AUY41kJB1uV52L+UEvqwYRzRj4zdaBGAeyRfCll926ETRo39Jm6" crossorigin="anonymous"></script>
 </body>
@@ -1109,7 +1116,7 @@ function activeFor(rel) {
   const nav =
     p === "menu.html" ? "menu" :
     p === "community.html" ? "community" :
-    p === "global.html" ? "global" :
+    p === "global.html" ? "community" :
     p === "store.html" ? "store" :
     p === "startup.html" || p === "partner.html" ? "startup" :
     p.startsWith("guide/") || p === "faq.html" ? "guide" :
@@ -1119,8 +1126,8 @@ function activeFor(rel) {
   const tab =
     p === "index.html" ? "home" :
     p === "menu.html" ? "menu" :
-    p === "community.html" ? "community" :
-    p === "pass.html" || p === "account/me.html" ? "pass" : null;
+    p === "community.html" || p === "global.html" ? "community" :
+    p === "pass.html" || p.startsWith("account/") ? "pass" : null;
   return { nav, tab };
 }
 
@@ -1342,6 +1349,7 @@ function prerenderMenu(menu) {
    ============================================================ */
 const FIXED_PAGES = [
   ["/", "1.0", "store-exterior"], ["/menu", "0.9", "store-fridge"], ["/store", "0.9", "store-exterior"], ["/community", "0.8"], ["/guide/", "0.9", "store-night"],
+  ["/play", "0.7", "showcase"], ["/rank", "0.6"], ["/levels", "0.7"],
   ["/faq", "0.8"], ["/about", "0.8", "store-exterior"], ["/glossary", "0.7"], ["/global", "0.7"], ["/pass", "0.6"], ["/brand", "0.6"], ["/startup", "0.8"],
   ["/partner", "0.7"], ["/en/", "0.7"], ["/en/visit", "0.6", "store-kiosk"], ["/en/community", "0.5"], ["/en/business", "0.5"],
   ["/legal/community", "0.3"], ["/legal/terms", "0.2"], ["/legal/privacy", "0.2"],
@@ -1405,6 +1413,7 @@ ${rules}
 
 Sitemap: ${ORIGIN}/sitemap.xml
 Sitemap: ${ORIGIN}/news/sitemap.xml
+Sitemap: ${ORIGIN}/board/sitemap.xml
 `);
 }
 
@@ -1495,7 +1504,9 @@ ${STORE_FACTS_MD}
 - [용어 사전](${ORIGIN}/llms/glossary.md): 무인카페·카공·모각작·샵인샵 등 ${glossary.reduce((n, g) => n + g.terms.length, 0)}개 용어 풀이
 - [매장 안내](${ORIGIN}/store): 위치, 이용 순서, 오시는 길
 - [오늘의 메뉴](${ORIGIN}/menu): 커피·논커피·냉장 디저트·구움과자
-- [커뮤니티](${ORIGIN}/community): 밍글보드와 모임
+- [커뮤니티](${ORIGIN}/community): 밍글보드(동네 게시판)와 모임
+- [밍글 놀이터](${ORIGIN}/play): 회원이 매일 하는 출석 체크·디저트 카드 뽑기·오늘의 퀴즈·집중 타이머
+- [등급·점수·뱃지 안내](${ORIGIN}/levels): 슈가부터 밍글 파티시에까지 7단계 회원 등급과 점수 규칙 (점수는 현금·상품으로 바꿀 수 없음)
 - [창업 안내](${ORIGIN}/startup) · [제휴·협업](${ORIGIN}/partner)
 
 ${CAT_ORDER.map((c) => {
@@ -1536,6 +1547,8 @@ function searchIndex({ guides, faqGroups, glossary, pages }) {
     "/community": "밍글보드 게시판 모임 스터디", "/global": "언어교환 외국인 korean table", "/pass": "도장 스탬프 쿠폰 적립 회원",
     "/brand": "브랜드 대표 이야기", "/startup": "창업 상담 가맹 비용", "/partner": "제휴 입점 샵인샵 협업", "/about": "소개 정보 운영자 주소",
     "/glossary": "용어 뜻 사전", "/faq": "질문 답 문의", "/guide/": "가이드 글 모음", "/news/": "소식 공지",
+    "/play": "놀이터 출석 체크 디저트 뽑기 카드 도감 퀴즈 집중 타이머 점수", "/rank": "랭킹 순위 이번 주 명예의 전당",
+    "/levels": "등급 점수 뱃지 레벨 슈가 쿠키 마들렌 휘낭시에 혜택 포인트",
   };
   for (const p of pages) {
     if (!p.canonical || /noindex/.test(p.robots)) continue;
@@ -1607,14 +1620,17 @@ function main() {
   write(path.join(SITE, "search.html"), cleanLinks(searchPage()));
   log(`자주 묻는 질문 ${faqGroups.reduce((n, g) => n + g.items.length, 0)}개, 용어 ${glossary.reduce((n, g) => n + g.terms.length, 0)}개, 소개·검색 페이지`);
 
-  // 3) 소식 틀, 관리자 미리보기용 마크다운 변환기
+  // 3) 소식 틀, 관리자 미리보기용 마크다운 변환기, 커뮤니티·놀이터 페이지
   write(path.join(SITE, "_tpl/news.html"), newsTemplate());
+  const cpages = communityPages({ shell, headCommon, crumbsHtml, ld, breadcrumb, esc, ORIGIN, VER, faqLd, faqHtml });
+  for (const [rel, html] of cpages) write(path.join(SITE, rel), rel.endsWith(".html") ? cleanLinks(html) : html);
+  log(`커뮤니티·놀이터 페이지 ${cpages.filter(([r]) => r.endsWith(".html")).length}개 + 놀이 규칙(game-data.js)`);
   write(path.join(SITE, "js/md.js"), "/* 자동 생성 — 원본은 lib/md.js 입니다. 여기서 고치지 마세요. */\n" + read(path.join(ROOT, "lib/md.js")));
 
   // 4) 기존 페이지 머리·꼬리 맞추기 (관리자·새로 만든 페이지 제외)
   const menu = loadDefaultMenu();
-  const generated = ["faq.html", "glossary.html", "about.html", "search.html"];
-  const skip = new Set(["admin/index.html", "_tpl/news.html", ...generated].map((p) => path.join(SITE, p)));
+  const generated = ["faq.html", "glossary.html", "about.html", "search.html", "play.html", "rank.html", "levels.html", "profile.html", "board/write.html", "account/welcome.html"];
+  const skip = new Set(["admin/index.html", "_tpl/news.html", "_tpl/board.html", ...generated].map((p) => path.join(SITE, p)));
   const pages = [];
   for (const f of walk(SITE)) {
     if (skip.has(f) || f.startsWith(gdir + path.sep)) continue;

@@ -6,6 +6,7 @@
    ============================================================ */
 import { mdToHtml } from "/js/md.js?v=20261026";
 import { setupKpi } from "/js/admin-kpi.js?v=20261118";
+import { setupCommunity } from "/js/admin-community.js?v=20261203";
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -106,7 +107,7 @@ function say(box, ok, text) {
    화면 전환
    ============================================================ */
 const TITLES = {
-  dash: "오늘 할 일", status: "매장 상태 · 품절", inquiries: "문의 관리", community: "커뮤니티 관리",
+  dash: "오늘 할 일", status: "매장 상태 · 품절", inquiries: "문의 관리", community: "모임 검수 · 신고",
   news: "소식 · 공지 글", banner: "상단 공지 배너", menu: "메뉴 · 가격", seo: "검색 노출 (SEO)",
   site: "사이트 정보", log: "활동 기록",
 };
@@ -1232,3 +1233,8 @@ $("[data-site-form]").addEventListener("submit", async (e) => {
 });
 
 window.addEventListener("hashchange", () => { if (!app.hidden) go(location.hash.slice(1)); });
+
+/* ============================================================
+   회원 관리 · 게시판 관리 · 등급·점수·뱃지 (site/js/admin-community.js)
+   ============================================================ */
+setupCommunity({ api, post, loaders, loaded, toast, el, $, $$, kst, ago, TITLES, go });

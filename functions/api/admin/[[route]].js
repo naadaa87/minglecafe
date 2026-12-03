@@ -5,6 +5,7 @@
  */
 import { json, bad, sha256, readCookie, rateLimit, clientIp, safeText, todayKey }
   from "../../../lib/util.js";
+import { award, checkBadges, notify } from "../../../lib/community.js";
 
 const COOKIE = "mg_admin";
 const HOURS = 12;
@@ -154,8 +155,18 @@ export async function onRequest(context) {
       const b = await request.json().catch(() => ({}));
       const state = ["open", "closed", "blocked", "done"].includes(b.state) ? b.state : null;
       if (!state) return bad("상태 값이 올바르지 않아요.");
-      await env.MINGLE_DB.prepare("UPDATE meetups SET status = ? WHERE id = ?")
-        .bind(state, safeText(b.id, 60)).run();
+      const mid = safeText(b.id, 60);
+      const m = await env.MINGLE_DB.prepare("SELECT id, host_id, title, status FROM meetups WHERE id = ?").bind(mid).first();
+      await env.MINGLE_DB.prepare("UPDATE meetups SET status = ? WHERE id = ?").bind(state, mid).run();
+      if (m && state === "open" && m.status === "pending") {
+        try {
+          await award(env, m.host_id, "meetup_host", { ref: m.id });
+          await notify(env, m.host_id, "meetup", `「${m.title}」 모임이 공개됐어요. 신청이 들어오면 알려 드릴게요.`, "/community#meetups");
+          await checkBadges(env, m.host_id, ["meetup"]);
+        } catch {}
+      }
+      if (m && state === "blocked" && m.status !== "blocked")
+        await notify(env, m.host_id, "meetup", `「${m.title}」 모임이 운영 정책에 따라 비공개로 바뀌었어요. 궁금한 점은 카카오톡 채널로 문의해 주세요.`, null);
       return json({ ok: true });
     }
 

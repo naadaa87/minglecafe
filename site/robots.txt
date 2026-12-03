@@ -39,3 +39,4 @@ Disallow: /cdn-cgi/
 
 Sitemap: https://hellomingle.kr/sitemap.xml
 Sitemap: https://hellomingle.kr/news/sitemap.xml
+Sitemap: https://hellomingle.kr/board/sitemap.xml

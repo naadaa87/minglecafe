@@ -208,7 +208,10 @@ export async function onRequestGet(context) {
       const inq = await inquiriesIn(env, p.s, p.e, p.ps, p.pe);
       const inqCount = (s, e) => inq.filter((i) => inRange(i.ts, s, e)).length;
       const posts = (await kvKeys(env, "post:", 3000)).map(revTs);
-      const postCount = (s, e) => posts.filter((t) => inRange(t, s, e)).length;
+      // 새 밍글보드(D1) 글도 함께 셉니다. 예전 글을 옮겨 온 복사본(legacy)은 빼고요.
+      const d1Posts = (s, e) => q.first("SELECT COUNT(*) c FROM board_posts WHERE created_at BETWEEN ? AND ? AND deleted = 0 AND legacy IS NULL", s, e).then((r) => (r ? num(r.c) : 0));
+      const [d1Cur, d1Prev] = await Promise.all([d1Posts(p.s, p.e), d1Posts(p.ps, p.pe)]);
+      const postCount = (s, e) => posts.filter((t) => inRange(t, s, e)).length + (s === p.s ? d1Cur : s === p.ps ? d1Prev : 0);
 
       const [sc, sp] = await Promise.all([series(q, p, false), series(q, p, true)]);
       const top = (await q.all(
@@ -463,6 +466,11 @@ export async function onRequestGet(context) {
 
       const posts = (await kvKeys(env, "post:", 3000)).map(revTs);
       const cmts = (await kvKeys(env, "cmt:", 5000)).map(cmtTs);
+      const [bpCur, bpPrev, bcCur] = (await Promise.all([
+        one("SELECT COUNT(*) c FROM board_posts WHERE created_at BETWEEN ? AND ? AND deleted = 0 AND legacy IS NULL", p.s, p.e),
+        one("SELECT COUNT(*) c FROM board_posts WHERE created_at BETWEEN ? AND ? AND deleted = 0 AND legacy IS NULL", p.ps, p.pe),
+        one("SELECT COUNT(*) c FROM board_comments WHERE created_at BETWEEN ? AND ? AND deleted = 0 AND legacy IS NULL", p.s, p.e),
+      ])).map((v) => v || 0);
       const cm = Object.fromEntries((checkinDays || []).map((r) => [r.d, num(r.c)]));
       const days = dayList(p.from, p.to);
 
@@ -487,9 +495,9 @@ export async function onRequestGet(context) {
         meetupCount: list.length, meetupsPrev, openNow,
         byStatus, byCategory: Object.values(byCat).sort((a, b) => b.meetups - a.meetups),
         applications: apps, applicationsPrev: appsPrev, cancelled: appsCancelled, participants, fillRate: fill,
-        posts: posts.filter((t) => inRange(t, p.s, p.e)).length,
-        postsPrev: posts.filter((t) => inRange(t, p.ps, p.pe)).length,
-        comments: cmts.filter((t) => inRange(t, p.s, p.e)).length,
+        posts: posts.filter((t) => inRange(t, p.s, p.e)).length + bpCur,
+        postsPrev: posts.filter((t) => inRange(t, p.ps, p.pe)).length + bpPrev,
+        comments: cmts.filter((t) => inRange(t, p.s, p.e)).length + bcCur,
         reports: Object.fromEntries((reports || []).map((r) => [r.state, num(r.c)])),
         checkins: { labels: days, values: days.map((d) => cm[d] || 0), total: days.reduce((s, d) => s + (cm[d] || 0), 0), prev: checkinsPrev, users: checkinUsers, rewards, bySource: checkinSrc || [] },
       });

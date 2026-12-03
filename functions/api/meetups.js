@@ -2,9 +2,11 @@
  * 모임 API — /api/meetups
  * 저장소: D1(MINGLE_DB)
  *  GET  ?scope=open|mine        모임 목록
- *  POST {action:"create"|"apply"|"cancel"}
+ *  GET  ?scope=applicants&id=   (호스트) 신청자 목록
+ *  POST {action:"create"|"apply"|"cancel"|"close"|"attend"}
  */
-import { json, bad, currentUser, safeText, hasContactInfo, riskyIntent, rateLimit } from "../../lib/util.js";
+import { json, bad, currentUser, safeText, hasContactInfo, riskyIntent, rateLimit, writeBlock } from "../../lib/util.js";
+import { award, checkBadges, notify, gameConfig, lvOf } from "../../lib/community.js";
 
 const CATS = ["study", "project", "cowork", "global", "hobby"];
 const CAT_KO = { study: "스터디", project: "프로젝트", cowork: "코워킹", global: "글로벌 교류", hobby: "취미·친구" };
@@ -17,6 +19,18 @@ export async function onRequestGet({ request, env }) {
   const url = new URL(request.url);
   const scope = url.searchParams.get("scope") || "open";
   const me = await currentUser(request, env);
+
+  if (scope === "applicants") {
+    if (!me) return bad("로그인이 필요해요.", 401);
+    const id = safeText(url.searchParams.get("id"), 40);
+    const m = await env.MINGLE_DB.prepare("SELECT id, host_id, title FROM meetups WHERE id = ?").bind(id).first();
+    if (!m || m.host_id !== me.id) return bad("내가 연 모임만 볼 수 있어요.", 403);
+    const r = await env.MINGLE_DB.prepare(
+      `SELECT a.user_id, a.nickname, a.note, a.state, a.created_at FROM applications a
+        WHERE a.meetup_id = ? AND a.state <> 'cancelled' ORDER BY a.created_at`
+    ).bind(id).all();
+    return json({ title: m.title, items: (r.results || []).map((x) => ({ userId: x.user_id, nickname: x.nickname, note: x.note || "", state: x.state, at: x.created_at })) });
+  }
 
   if (scope === "mine") {
     if (!me) return json({ meetups: [], applications: [] });
@@ -66,6 +80,10 @@ export async function onRequestPost({ request, env }) {
 
   const b = await request.json().catch(() => ({}));
   const action = String(b.action || "");
+  if (action !== "cancel") {
+    const block = writeBlock(me);
+    if (block) return bad(block, 403);
+  }
 
   /* ---------- 모임 열기 ---------- */
   if (action === "create") {
@@ -91,8 +109,9 @@ export async function onRequestPost({ request, env }) {
       return bad("지난 시각으로는 모임을 열 수 없어요.");
 
     const id = crypto.randomUUID();
-    // 첫 모임은 운영자 확인 후 공개됩니다. 신뢰회원·호스트는 바로 공개됩니다.
-    const status = me.level >= 4 || me.role === "host" || me.role === "admin" ? "open" : "pending";
+    // 처음 여는 모임은 운영자 확인 후 공개됩니다. 휘낭시에(Lv.4) 이상·신뢰회원·호스트는 바로 공개됩니다.
+    const cfg = await gameConfig(env);
+    const status = me.level >= 4 || me.role === "host" || me.role === "admin" || lvOf(me.points, cfg) >= 4 ? "open" : "pending";
 
     await env.MINGLE_DB.prepare(
       `INSERT INTO meetups (id,title,category,goal,place,starts_at,duration,capacity,lang,fee,detail,
@@ -102,7 +121,14 @@ export async function onRequestPost({ request, env }) {
            startsAt, duration, capacity, safeText(b.lang, 5) || "ko", detail,
            me.id, me.nickname, status, Date.now()).run();
 
-    return json({ ok: true, id, status }, 201);
+    let gained = null, badges = [];
+    if (status === "open") {
+      try {
+        gained = await award(env, me.id, "meetup_host", { ref: id });
+        badges = await checkBadges(env, me.id, ["meetup"]);
+      } catch {}
+    }
+    return json({ ok: true, id, status, gained, badges }, 201);
   }
 
   /* ---------- 신청 ---------- */
@@ -127,6 +153,7 @@ export async function onRequestPost({ request, env }) {
        ON CONFLICT(meetup_id,user_id) DO UPDATE SET state='applied', note=excluded.note, created_at=excluded.created_at`
     ).bind(crypto.randomUUID(), meetupId, me.id, me.nickname, note, Date.now()).run();
 
+    await notify(env, m.host_id, "meetup", `${me.nickname}님이 모임 「${m.title}」에 신청했어요.`, "/account/me#activity");
     return json({ ok: true }, 201);
   }
 
@@ -137,6 +164,28 @@ export async function onRequestPost({ request, env }) {
       "UPDATE applications SET state = 'cancelled' WHERE meetup_id = ? AND user_id = ?"
     ).bind(meetupId, me.id).run();
     return json({ ok: true });
+  }
+
+  /* ---------- (호스트) 참석 확인 — 참석한 분에게 점수가 들어갑니다 ---------- */
+  if (action === "attend") {
+    const meetupId = safeText(b.id, 40);
+    const userId = safeText(b.userId, 60);
+    const m = await env.MINGLE_DB.prepare("SELECT id, host_id, title, starts_at FROM meetups WHERE id = ?").bind(meetupId).first();
+    if (!m || m.host_id !== me.id) return bad("내가 연 모임만 참석을 확인할 수 있어요.", 403);
+    if (m.starts_at && m.starts_at > Date.now() + 3600e3) return bad("모임 시작 한 시간 전부터 참석을 확인할 수 있어요.");
+    const undo = b.undo === true;
+    const r = await env.MINGLE_DB.prepare(
+      `UPDATE applications SET state = ? WHERE meetup_id = ? AND user_id = ? AND state IN (${undo ? "'attended'" : "'applied','approved','noshow'"})`
+    ).bind(undo ? "approved" : "attended", meetupId, userId).run();
+    if (!r.meta || !r.meta.changes) return bad("신청자를 찾지 못했어요.");
+    if (!undo) {
+      try {
+        await award(env, userId, "meetup_attend", { ref: meetupId });
+        await notify(env, userId, "meetup", `모임 「${m.title}」 참석이 확인됐어요.`, "/account/me#activity");
+        await checkBadges(env, userId, ["meetup"]);
+      } catch {}
+    }
+    return json({ ok: true, state: undo ? "approved" : "attended" });
   }
 
   /* ---------- 내가 연 모임 닫기 ---------- */
